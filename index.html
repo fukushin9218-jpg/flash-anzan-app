@@ -234,6 +234,40 @@ body:not([data-view=home]):not([data-view=setup]):not([data-view=profiles]):not(
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="./mobile.css">
+<style>
+.collection-bar,.collection-volume,.exchange-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.collection-bar{padding:12px 14px;margin:10px 0;border:1px solid #d2c5f4;border-radius:14px;background:#f1ebff;flex-wrap:wrap}
+.collection-bar strong{color:#493394;font-size:1.15rem}
+.collection-bar small,.exchange-row small{display:block;color:#5e627b;font-size:.8rem;margin-top:3px}
+.collection-volume{margin:12px 0;flex-wrap:wrap}
+.collection-volume select{border:1px solid #c7c9dc;border-radius:9px;padding:8px 12px;background:#fff;color:#232642}
+#pcAwardView[hidden]{display:none}
+.exchange-panel{border:1px solid #d4c9f4;border-radius:14px;padding:14px;margin:12px 0;background:#f8f5ff;color:#252847}
+.exchange-panel[hidden]{display:none}
+.exchange-list{max-height:340px;overflow:auto;overscroll-behavior:contain}
+.exchange-row{padding:9px 3px;border-bottom:1px solid #e1d9f6}
+.exchange-row button{white-space:nowrap}
+.exchange-row button:disabled{opacity:.5;cursor:not-allowed}
+.exchange-message{color:#285b42;font-weight:700;margin:8px 0}
+.exchange-message:empty{display:none}
+.growth-points{font-weight:800;color:#ffe28b;margin:6px 0}
+.growth-points[hidden]{display:none}
+.collection-award{position:fixed;inset:0;margin:auto;width:min(620px,94vw);max-height:92vh;overflow:auto;border:0;padding:14px;background:#512f82;border-radius:22px;color:#34234a;box-shadow:0 15px 70px #0008}
+.collection-award::backdrop{background:radial-gradient(ellipse at center,#482b70dd,#110d25ed)}
+.award-paper{position:relative;z-index:1;text-align:center;border:3px double #b78522;border-radius:14px;padding:clamp(14px,4vw,34px);background:linear-gradient(145deg,#fffdf0,#fff0be 55%,#fffaf0)}
+.award-kicker{font-size:.76rem;font-weight:900;letter-spacing:.19em;color:#8b5d0d;margin:0}
+.award-medal{font-size:clamp(40px,9vw,74px);line-height:1;margin:10px 0;filter:drop-shadow(0 4px 7px #d9a32688)}
+.award-paper h2{font-size:clamp(23px,5vw,38px);margin:8px 0;color:#65420e}
+.award-name{font-weight:900;font-size:clamp(20px,4vw,30px);margin:14px 0 5px;color:#392361;overflow-wrap:anywhere}
+.award-text{font-weight:700;margin:8px 0 18px}
+.award-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.award-actions button{font-size:.95rem;padding:10px 15px;min-height:40px}
+.award-sparks{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.award-sparks span{position:absolute;color:#ffda67;font-size:22px;animation:award-spark 1.6s ease-in-out infinite alternate}
+@keyframes award-spark{from{transform:scale(.55) rotate(-15deg);opacity:.45}to{transform:scale(1.25) rotate(20deg);opacity:1}}
+@media(prefers-reduced-motion:reduce){.award-sparks span{animation:none}}
+
+</style>
 </head><body><div class="app">
 <header class="top"><div class="brand"><strong class="school-name">&#31119;&#23713;&#36914;&#23398;&#22654;</strong><h1>そろばん フラッシュ暗算</h1></div><div class="tools"><button class="tool" id="profilesBtn">生徒の管理</button><button class="tool" id="soundBtn">🔊 音あり</button><button class="tool" id="fullBtn">⛶ 全画面</button></div></header>
 <section class="view home-view active" id="home"><div class="home-panel">
@@ -291,7 +325,7 @@ body:not([data-view=home]):not([data-view=setup]):not([data-view=profiles]):not(
  <div class="pc-goal" id="personalGoal" hidden><span>次の目標　<span id="pcGoal"></span></span><button class="pc-action" id="pcGoalPlay">おすすめを設定</button></div>
  <button class="primary" id="personalStart">▶ 計算スタート</button></div>
  <div id="pcDetails" hidden>
- <div class="personal-pane" id="personalAlbum" hidden><div class="pc-stats" id="pcStats"></div><h3>マイ図鑑</h3><p class="pc-muted">獲得したキャラクターと回数が表示されます。</p><div class="pc-album" id="pcAlbum"></div></div>
+ <div class="personal-pane" id="personalAlbum" hidden><div class="pc-stats" id="pcStats"></div><div class="collection-bar"><div><strong id="pcPoints">0 ポイント</strong><small>重複するたびに 1 ポイント</small></div><button type="button" class="pc-action" id="pcExchangeToggle" aria-expanded="false" aria-controls="pcExchangePanel">ポイント交換</button></div><div class="exchange-message" id="pcExchangeMessage" role="status"></div><section class="exchange-panel" id="pcExchangePanel" hidden><h3 id="pcExchangeTitle">未発見キャラと交換</h3><p class="pc-muted">通常 5 P・レア 30 P・スーパーレア 50 P。交換するとポイントを使います。</p><div class="exchange-list" id="pcExchangeList"></div></section><div class="collection-volume"><h3>マイ図鑑</h3><label>表示する巻 <select id="pcVolumes"></select></label></div><p class="pc-muted">獲得したキャラクターと回数が表示されます。</p><div class="pc-album" id="pcAlbum"></div></div>
  <div class="personal-pane" id="personalHistory" hidden><h3>達成記録</h3><div class="pc-table-wrap"><table class="pc-table"><thead><tr><th>日時</th><th>桁数</th><th>間隔</th><th>計算</th><th>ごほうび・出題数</th></tr></thead><tbody id="pcHistory"></tbody></table></div><button class="pc-action" id="pcMore" hidden>さらに表示</button></div>
  </div></div><aside class="rare-guide" aria-label="レアキャラクター図鑑">
 <h3>✨ レア図鑑</h3><p class="guide-intro">10問正解で、まれに特別な姿が登場！</p>
@@ -304,7 +338,7 @@ body:not([data-view=home]):not([data-view=setup]):not([data-view=profiles]):not(
 </aside></section><section class="view flash-view" id="flash"><div class="flash-label">FLASH ANZAN</div><div class="round-info" id="roundInfo"></div><div class="progress" id="progress"></div><div class="flash-number" id="flashNumber"></div></section>
 <section class="view answer-view" id="answer"><p class="answer-title" id="answerTitle">最後の答えを入力してください</p><div class="answer-form"><input class="answer-input" id="answerInput" type="text" inputmode="numeric" autocomplete="off" aria-label="答え"><button class="check-btn" id="checkBtn">答え合わせ</button></div></section>
 <section class="view result-view" id="result"><div id="mark" class="result-mark"></div><div id="resultWord" class="result-word"></div><div id="answerBig" class="answer-big"></div><div id="matchStatus" class="match-status"></div><div class="result-actions"><button class="primary" id="nextBtn">次の問題</button><button class="secondary" id="settingsBtn">設定に戻る</button></div></section>
-<aside class="growth-panel" id="growthPanel" aria-label="ごほうびの成長"><p class="garden-heading">わたしのごほうびの木</p><p class="garden-progress" id="gardenProgress">0 / 10 回正解</p><div class="garden-meter" id="gardenMeter" aria-hidden="true"></div><div class="plant-wrap" id="gardenPlant"></div><div class="garden-water" id="gardenWater" aria-hidden="true"></div><p class="garden-message" id="gardenMessage" aria-live="polite"></p></aside></div><section class="view handoff-view" id="handoff"><p class="handoff-kicker">対戦　交代</p><h2 class="handoff-title" id="handoffTitle" tabindex="-1"><span class="handoff-next">次は</span><span class="handoff-name" id="handoffName"></span><span class="handoff-suffix">の番です！</span></h2><p class="handoff-hint">準備ができたらスタートを押してください</p><button class="primary" id="handoffStart" disabled>準備完了・スタート</button><button class="secondary" id="handoffSettings">設定に戻る</button></section><section class="view growth-end" id="growthEnd"><div class="growth-fireworks" id="growthFireworks" aria-hidden="true"></div><div class="confetti-layer" id="growthConfetti" aria-hidden="true"></div><div class="growth-end-content"><h2>おめでとう！</h2><p class="rare-badge" id="rareBadge" hidden>✦ SUPER RARE ✦</p><p class="growth-end-name" id="growthPlantName"></p><div class="plant-wrap" id="growthFinalPlant"></div><p class="garden-message" id="growthEndMessage">10回正解！ 種からびっくりごほうびが飛び出しました！</p><div class="growth-end-actions"><button class="primary" id="growAgain">もう一度育てる</button><button class="secondary" id="chooseSeedAgain">種を選び直す</button><button class="secondary" id="pcEndBack">図鑑・記録へ</button></div></div></section><section class="view match-end" id="matchEnd"><div class="confetti-layer" id="confettiLayer"></div><div class="cracker left" aria-hidden="true">🎉</div><div class="cracker right" aria-hidden="true">🎉</div><div class="match-end-content"><p class="match-kicker">対戦結果</p><h2 class="match-winner" id="matchWinner"></h2><p class="match-congrats" id="matchCongrats"></p><p class="match-score" id="matchScore"></p><div class="match-end-actions"><button class="primary" id="rematchBtn">もう一度対戦</button><button class="secondary" id="matchSettingsBtn">終了して設定に戻る</button></div></div></section></div><script>(()=>{const q=s=>document.querySelector(s);let sound=true,ctx=null,sequence=[],total=0,index=0,showTimer=null,mode='practice',problems=[],scores=[0,0],names=['',''],player=0,question=0;const views=['home','profiles','setup','personal','flash','answer','result','handoff','matchEnd','growthEnd'];function view(name){document.body.dataset.view=name;if(name==='profiles')pcRecords.render();document.body.classList.toggle('growth-playing',mode==='growth'&&['flash','answer','result'].includes(name));for(const id of views)q('#'+id).classList.toggle('active',id===name)}
+<aside class="growth-panel" id="growthPanel" aria-label="ごほうびの成長"><p class="garden-heading">わたしのごほうびの木</p><p class="garden-progress" id="gardenProgress">0 / 10 回正解</p><div class="garden-meter" id="gardenMeter" aria-hidden="true"></div><div class="plant-wrap" id="gardenPlant"></div><div class="garden-water" id="gardenWater" aria-hidden="true"></div><p class="garden-message" id="gardenMessage" aria-live="polite"></p></aside></div><section class="view handoff-view" id="handoff"><p class="handoff-kicker">対戦　交代</p><h2 class="handoff-title" id="handoffTitle" tabindex="-1"><span class="handoff-next">次は</span><span class="handoff-name" id="handoffName"></span><span class="handoff-suffix">の番です！</span></h2><p class="handoff-hint">準備ができたらスタートを押してください</p><button class="primary" id="handoffStart" disabled>準備完了・スタート</button><button class="secondary" id="handoffSettings">設定に戻る</button></section><section class="view growth-end" id="growthEnd"><div class="growth-fireworks" id="growthFireworks" aria-hidden="true"></div><div class="confetti-layer" id="growthConfetti" aria-hidden="true"></div><div class="growth-end-content"><h2>おめでとう！</h2><p class="rare-badge" id="rareBadge" hidden>✦ SUPER RARE ✦</p><p class="growth-end-name" id="growthPlantName"></p><div class="plant-wrap" id="growthFinalPlant"></div><p class="garden-message" id="growthEndMessage">10回正解！ 種からびっくりごほうびが飛び出しました！</p><p class="growth-points" id="growthPointNotice" hidden></p><div class="growth-end-actions"><button class="primary" id="growAgain">もう一度育てる</button><button class="secondary" id="chooseSeedAgain">種を選び直す</button><button class="secondary" id="pcEndBack">図鑑・記録へ</button></div></div></section><section class="view match-end" id="matchEnd"><div class="confetti-layer" id="confettiLayer"></div><div class="cracker left" aria-hidden="true">🎉</div><div class="cracker right" aria-hidden="true">🎉</div><div class="match-end-content"><p class="match-kicker">対戦結果</p><h2 class="match-winner" id="matchWinner"></h2><p class="match-congrats" id="matchCongrats"></p><p class="match-score" id="matchScore"></p><div class="match-end-actions"><button class="primary" id="rematchBtn">もう一度対戦</button><button class="secondary" id="matchSettingsBtn">終了して設定に戻る</button></div></div></section></div><script>(()=>{const q=s=>document.querySelector(s);let sound=true,ctx=null,sequence=[],total=0,index=0,showTimer=null,mode='practice',problems=[],scores=[0,0],names=['',''],player=0,question=0;const views=['home','profiles','setup','personal','flash','answer','result','handoff','matchEnd','growthEnd'];function view(name){document.body.dataset.view=name;if(name==='profiles')pcRecords.render();document.body.classList.toggle('growth-playing',mode==='growth'&&['flash','answer','result'].includes(name));for(const id of views)q('#'+id).classList.toggle('active',id===name)}
 function rand(min,max){return Math.floor(Math.random()*(max-min+1))+min}
 function randExcept(min,max,excluded){if(max<min)return min;if(excluded<min||excluded>max||max===min)return rand(min,max);const value=rand(min,max-1);return value>=excluded?value+1:value}function makeProblem(){const digits=+q('#digits').value,count=q('#mode').value==='growth'?5:+q('#mouths').value,operation=q('#operation').value,min=digits===1?1:10**(digits-1),max=10**digits-1;let items=[],sum=rand(min,max);items.push({value:sum,sign:''});for(let i=1;i<count;i++){const previous=items[items.length-1].value;let sign='+',upper=max;if(operation==='mixed'&&Math.random()<.5&&sum>=min){sign='-';upper=Math.min(max,sum)}if(sign==='-'&&upper===min&&previous===min){sign='+';upper=max}const value=randExcept(min,upper,previous);if(sign==='+')sum+=value;else sum-=value;items.push({value,sign})}return{sequence:items,total:sum}}function start(){mode=q('#mode').value;if(mode==='growth'){startGrowth();return}problems=[];scores=[0,0];question=0;if(mode==='match'){const n=+q('#problemCount').value;names=[q('#player1').value.trim()||'プレイヤー1',q('#player2').value.trim()||'プレイヤー2'];for(let i=0;i<n;i++)problems.push(makeProblem());player=0}else{problems.push(makeProblem());player=-1}runProblem()}
 function runProblem(){const p=problems[question];sequence=p.sequence;total=p.total;index=0;q('#checkBtn').disabled=false;q('#roundInfo').textContent=mode==='match'?names[player]+' さんの番　・　第 '+(question+1)+' 問 / '+problems.length+' 問':mode==='growth'?'成長モード　・　第 '+(question+1)+' 問':'';q('#progress').textContent='';q('#answerTitle').textContent=mode==='match'?names[player]+' さん、答えを入力してください':'最後の答えを入力してください';view('flash');if(mode==='practice'||mode==='growth'||question===0)startCountdown();else showNext()}
@@ -538,6 +572,129 @@ function makePcRecords(){
  let data=blank(),session=null,recorded=false,recordGrowth=false,storageBlocked=false,warning='',historyLimit=20,goal=null,profileReturn='home';
  const active=()=>data.profiles.find(p=>p.id===data.activeId)||null;
  const status=(msg,err=false)=>{const e=q1('#pcStatus');e.textContent=msg;e.classList.toggle('error',err);e.hidden=!msg};
+
+// Collection rules shared by the application and its tests.
+const collectionCost=k=>k==='phoenix'?50:['unicorn','dragon','wolf'].includes(k)?30:5;
+const validVolume=v=>Number.isSafeInteger(v)&&v>=1&&v<=10000;
+function collectionState(p){
+ const volumes=new Map(),events=[
+  ...p.records.map(r=>({...r,type:'draw'})),
+  ...(p.exchanges||[]).map(r=>({...r,type:'exchange'}))
+ ].sort((a,b)=>a.date.localeCompare(b.date)||(a.type===b.type?0:a.type==='draw'?-1:1));
+ let points=0,conflict=false;
+ for(const e of events){
+  const v=e.volume||1;
+  if(!volumes.has(v))volumes.set(v,new Map());
+  const found=volumes.get(v),previous=found.get(e.reward)||0;
+  if(e.type==='exchange'){
+   const cost=collectionCost(e.reward);
+   if(previous||points<cost)conflict=true;
+   points-=cost;
+  }else if(previous)points++;
+  found.set(e.reward,previous+1);
+ }
+ let current=1;
+ while(volumes.get(current)?.size===rewardKeys.length)current++;
+ return {volumes,points,current,conflict};
+}
+
+ let albumVolume=null,albumOwner=null,exchangeOpen=false,exchangeMessage='';
+ function renderCollection(p){
+  if(albumOwner!==p.id){albumOwner=p.id;albumVolume=null;exchangeOpen=false;exchangeMessage=''}
+  const state=collectionState(p);
+  if(!albumVolume||albumVolume>state.current)albumVolume=state.current;
+  const found=state.volumes.get(albumVolume)||new Map();
+  q1('#pcStats').textContent='第'+albumVolume+'巻　'+found.size+' / '+rewardKeys.length+' 種類　・　10問達成 '+p.records.length+' 回　・　挑戦開始 '+p.starts+' 回';
+  q1('#pcPoints').textContent=state.points+' ポイント';
+  const volumes=q1('#pcVolumes');volumes.replaceChildren();
+  for(let v=1;v<=state.current;v++){
+   const option=el('option','', '第'+v+'巻'+(v<state.current?'（完成）':'（進行中）'));
+   option.value=String(v);volumes.appendChild(option);
+  }
+  volumes.value=String(albumVolume);
+  q1('#pcAwardView').hidden=albumVolume>=state.current;
+  const album=q1('#pcAlbum');album.replaceChildren();
+  rewardKeys.forEach((k,i)=>{
+   const n=found.get(k)||0,card=el('div','pc-card '+(n?'obtained':'locked'));
+   const icon=el('div','pc-icon');if(n)icon.innerHTML=art(k,i);else icon.textContent='？';
+   card.append(icon,el('strong','',n?nameOf(k):'未発見'),el('small','',n?n+'回獲得':k==='phoenix'?'SUPER RARE':['unicorn','dragon','wolf'].includes(k)?'RARE':'通常 '+String(i+1).padStart(2,'0')));
+   album.appendChild(card);
+  });
+  q1('#pcExchangePanel').hidden=!exchangeOpen;
+  q1('#pcExchangeToggle').textContent=exchangeOpen?'交換を閉じる':'ポイント交換';
+  q1('#pcExchangeToggle').setAttribute('aria-expanded',String(exchangeOpen));
+  q1('#pcExchangeMessage').textContent=exchangeMessage;
+  if(!exchangeOpen)return;
+  q1('#pcExchangeTitle').textContent='第'+state.current+'巻の未発見キャラと交換';
+  const list=q1('#pcExchangeList');list.replaceChildren();
+  const currentFound=state.volumes.get(state.current)||new Map();
+  const remaining=rewardKeys.filter(k=>!currentFound.has(k));
+  if(!remaining.length)list.appendChild(el('p','pc-muted','交換できるキャラはありません。'));
+  for(const k of remaining){
+   const cost=collectionCost(k),row=el('div','exchange-row');
+   const label=el('div','',nameOf(k));
+   label.appendChild(el('small','',k==='phoenix'?'スーパーレア':cost===30?'レア':'通常'));
+   const button=el('button','pc-action',cost+' P で交換');button.type='button';
+   button.disabled=state.points<cost||storageBlocked;
+   button.addEventListener('click',()=>exchange(k));
+   row.append(label,button);list.appendChild(row);
+  }
+ }
+ function exchange(k){
+  const p=active();if(!p||!rewardKeys.includes(k)||storageBlocked)return;
+  const state=collectionState(p),cost=collectionCost(k);
+  if(state.conflict||state.points<cost||state.volumes.get(state.current)?.has(k))return;
+  if(!confirm(nameOf(k)+' を '+cost+' ポイントで交換しますか？'))return;
+  const entry={id:uid(),date:new Date().toISOString(),reward:k,volume:state.current};
+  (p.exchanges||(p.exchanges=[])).push(entry);
+  if(!save()){p.exchanges.pop();exchangeMessage=warning||'保存できませんでした。';renderCollection(p);return}
+  const after=collectionState(p);
+  exchangeMessage=nameOf(k)+' を図鑑に追加しました。残り '+after.points+' ポイントです。';
+  albumVolume=state.current;exchangeOpen=false;renderCollection(p);
+  if(after.current>state.current)celebrate({name:p.name,volume:state.current,completed:true});
+ }
+ function celebrate(result){
+  if(!result?.completed)return;
+  let dialog=q1('#collectionAward');
+  if(!dialog){
+   dialog=el('dialog','collection-award');dialog.id='collectionAward';
+   dialog.innerHTML='<div class="award-sparks" aria-hidden="true"></div><div class="award-paper"><p class="award-kicker">COLLECTION COMPLETE</p><p class="award-medal" aria-hidden="true">🏆</p><h2>図鑑完成 表彰状</h2><p class="award-name"></p><p class="award-text"></p><div class="award-actions"><button type="button" class="primary award-next">次の巻へ</button><button type="button" class="secondary award-view">完成した図鑑を見る</button><button type="button" class="secondary award-close">閉じる</button></div></div>';
+   document.body.appendChild(dialog);
+   dialog.querySelector('.award-close').addEventListener('click',()=>dialog.close());
+   dialog.querySelector('.award-next').addEventListener('click',()=>{dialog.close();showPersonal('settings')});
+   dialog.querySelector('.award-view').addEventListener('click',()=>{
+    const volume=+dialog.dataset.volume;dialog.close();showPersonal('album');
+    const p=active();if(p){albumVolume=volume;exchangeOpen=false;renderCollection(p)}
+   });
+  }
+  dialog.dataset.volume=String(result.volume);
+  dialog.querySelector('.award-name').textContent=result.name.endsWith('さん')?result.name:result.name+' さん';
+  dialog.querySelector('.award-text').textContent='第'+result.volume+'巻の24種類をすべて集めました。見事な達成です！';
+  const sparks=dialog.querySelector('.award-sparks');sparks.replaceChildren();
+  for(let i=0;i<36;i++){
+   const spark=el('span','',i%3?'✦':'★');
+   spark.style.left=(i*37%100)+'%';spark.style.top=(i*23%100)+'%';
+   spark.style.animationDelay=(i%8*.12)+'s';sparks.appendChild(spark);
+  }
+  if(!dialog.open)dialog.showModal();
+  celebrationSound();
+ }
+ function initCollection(){
+  const award=el('button','pc-action','表彰状を見る');award.id='pcAwardView';award.type='button';award.hidden=true;
+  q1('#pcVolumes').closest('.collection-volume').appendChild(award);
+  award.addEventListener('click',()=>{
+   const p=active();if(p&&albumVolume<collectionState(p).current)celebrate({name:p.name,volume:albumVolume,completed:true});
+  });
+  q1('#pcVolumes').addEventListener('change',e=>{
+   const p=active();if(!p)return;albumVolume=+e.target.value;exchangeOpen=false;exchangeMessage='';renderCollection(p);
+  });
+  q1('#pcExchangeToggle').addEventListener('click',()=>{
+   const p=active();if(!p)return;exchangeOpen=!exchangeOpen;exchangeMessage='';
+   if(exchangeOpen)albumVolume=collectionState(p).current;
+   renderCollection(p);
+  });
+ }
+
  function renderChampion(){
   let best=null;const tied=new Set();
   for(const p of data.profiles)for(const r of p.records){
@@ -558,10 +715,17 @@ function makePcRecords(){
    if(!p||typeof p.id!=='string'||!p.id||ids.has(p.id)||typeof p.name!=='string'||!p.name.trim()||p.name.trim().length>20||!Array.isArray(p.records))throw Error('名前または記録の形式を確認してください。');
    ids.add(p.id);const rids=new Set();
    const records=p.records.map(r=>{
-    if(!r||typeof r.id!=='string'||!r.id||rids.has(r.id)||!Number.isFinite(Date.parse(r.date))||!Number.isInteger(r.digits)||r.digits<1||r.digits>5||!Number.isFinite(r.interval)||r.interval<.1||r.interval>2||Math.abs(r.interval*10-Math.round(r.interval*10))>1e-6||!['add','mixed'].includes(r.operation)||!Number.isInteger(r.questions)||r.questions<10||!rewardKeys.includes(r.reward))throw Error('達成記録の形式を確認してください。');
-    rids.add(r.id);return {id:r.id,date:new Date(r.date).toISOString(),digits:r.digits,interval:r.interval,operation:r.operation,questions:r.questions,reward:r.reward};
+    if(!r||typeof r.id!=='string'||!r.id||rids.has(r.id)||!Number.isFinite(Date.parse(r.date))||!Number.isInteger(r.digits)||r.digits<1||r.digits>5||!Number.isFinite(r.interval)||r.interval<.1||r.interval>2||Math.abs(r.interval*10-Math.round(r.interval*10))>1e-6||!['add','mixed'].includes(r.operation)||!Number.isInteger(r.questions)||r.questions<10||!rewardKeys.includes(r.reward)||(r.volume!==undefined&&!validVolume(r.volume)))throw Error('達成記録の形式を確認してください。');
+    rids.add(r.id);return {id:r.id,date:new Date(r.date).toISOString(),digits:r.digits,interval:r.interval,operation:r.operation,questions:r.questions,reward:r.reward,volume:r.volume||1};
    });
-   return {id:p.id,name:p.name.trim(),created:Number.isFinite(Date.parse(p.created))?new Date(p.created).toISOString():new Date().toISOString(),starts:Math.max(records.length,Number.isSafeInteger(p.starts)&&p.starts>=0?p.starts:0),records};
+   if(p.exchanges!==undefined&&!Array.isArray(p.exchanges))throw Error('交換記録の形式を確認してください。');
+   const exchanges=(p.exchanges||[]).map(r=>{
+    if(!r||typeof r.id!=='string'||!r.id||rids.has(r.id)||!Number.isFinite(Date.parse(r.date))||!rewardKeys.includes(r.reward)||!validVolume(r.volume))throw Error('交換記録の形式を確認してください。');
+    rids.add(r.id);return {id:r.id,date:new Date(r.date).toISOString(),reward:r.reward,volume:r.volume};
+   });
+   const profile={id:p.id,name:p.name.trim(),created:Number.isFinite(Date.parse(p.created))?new Date(p.created).toISOString():new Date().toISOString(),starts:Math.max(records.length,Number.isSafeInteger(p.starts)&&p.starts>=0?p.starts:0),records,exchanges};
+   if(collectionState(profile).conflict)throw Error('図鑑と交換記録に矛盾があります。');
+   return profile;
   });
   return {version:1,profiles,activeId:ids.has(raw.activeId)?raw.activeId:null};
  }
@@ -592,7 +756,7 @@ function makePcRecords(){
  function addProfile(name){
   if(!name||name.length>20)throw Error('名前を1〜20文字で入力してください。');
   if(data.profiles.some(p=>p.name.toLocaleLowerCase()===name.toLocaleLowerCase()))throw Error('同じ名前が登録されています。');
-  const p={id:uid(),name,created:new Date().toISOString(),starts:0,records:[]};
+  const p={id:uid(),name,created:new Date().toISOString(),starts:0,records:[],exchanges:[]};
   data.profiles.push(p);data.activeId=p.id;save();return p;
  }
  function render(){
@@ -606,16 +770,8 @@ function makePcRecords(){
   q1('#pcEmpty').hidden=!!p;q1('#pcDetails').hidden=!p;q1('#pcRename').disabled=!p;q1('#pcDelete').disabled=!p;q1('#pcPlay').disabled=!p;
 
   if(!p){status(warning,!!warning);return}
-  const found=new Set(p.records.map(r=>r.reward));
-  q1('#pcStats').textContent='図鑑 '+found.size+' / '+rewardKeys.length+' 種類　・　10問達成 '+p.records.length+' 回　・　挑戦開始 '+p.starts+' 回';
+  renderCollection(p);
   goal=suggest(p);q1('#pcGoal').textContent=goal.digits+'桁・'+goal.interval.toFixed(1)+'秒・'+op(goal.operation);
-  const album=q1('#pcAlbum');album.replaceChildren();
-  rewardKeys.forEach((k,i)=>{
-   const n=p.records.filter(r=>r.reward===k).length,card=el('div','pc-card '+(n?'obtained':'locked'));
-   const icon=el('div','pc-icon');if(n)icon.innerHTML=art(k,i);else icon.textContent='？';
-   card.append(icon,el('strong','',n?nameOf(k):'未発見'),el('small','',n?n+'回獲得':k==='phoenix'?'SUPER RARE':['unicorn','dragon','wolf'].includes(k)?'RARE':'通常 '+String(i+1).padStart(2,'0')));
-   album.appendChild(card);
-  });
   const body=q1('#pcHistory');body.replaceChildren();const rows=[...p.records].sort((a,b)=>b.date.localeCompare(a.date));
   if(!rows.length){let tr=el('tr'),td=el('td','pc-muted','達成するとここに記録されます。');td.colSpan=5;tr.appendChild(td);body.appendChild(tr)}
   rows.slice(0,historyLimit).forEach(r=>{const tr=el('tr');[dateLabel(r.date),r.digits+'桁',r.interval.toFixed(1)+'秒',op(r.operation),nameOf(r.reward)+'（'+r.questions+'問）'].forEach(v=>tr.appendChild(el('td','',v)));body.appendChild(tr)});
@@ -630,9 +786,12 @@ function makePcRecords(){
   session={id:p.id,digits:+q1('#digits').value,interval:+q1('#speed').value,operation:q1('#operation').value};recorded=false;p.starts++;save();return true;
  }
  function complete(reward){
-  if(!session||recorded||!rewardKeys.includes(reward))return;
-  const p=data.profiles.find(x=>x.id===session.id);if(!p)return;
-  recorded=true;p.records.push({id:uid(),date:new Date().toISOString(),digits:session.digits,interval:session.interval,operation:session.operation,questions:question+1,reward});save();
+  if(!session||recorded||!rewardKeys.includes(reward))return null;
+  const p=data.profiles.find(x=>x.id===session.id);if(!p)return null;
+  const before=collectionState(p),volume=before.current,duplicate=!!before.volumes.get(volume)?.has(reward);
+  recorded=true;p.records.push({id:uid(),date:new Date().toISOString(),digits:session.digits,interval:session.interval,operation:session.operation,questions:question+1,reward,volume});
+  save();const after=collectionState(p);albumVolume=null;exchangeOpen=false;exchangeMessage='';
+  return {name:p.name,volume,duplicate,points:after.points,completed:after.current>volume};
  }
  function play(useGoal=false){
   if(!active()){open();status('先に名前を登録して選んでください。',true);return}
@@ -673,14 +832,25 @@ function makePcRecords(){
   try{
    if(file.size>30*1024*1024)throw Error('ファイルが大きすぎます。');
    const incoming=validate(JSON.parse(await file.text()));
-   if(!confirm('バックアップの記録を現在の記録に追加しますか？ 同じ記録は重複追加しません。'))return;
+   const merged=JSON.parse(JSON.stringify(data));
    for(const p of incoming.profiles){
-    const old=data.profiles.find(x=>x.id===p.id);
-    if(!old)data.profiles.push(p);
-    else{const seen=new Set(old.records.map(r=>r.id));for(const r of p.records)if(!seen.has(r.id)){old.records.push(r);seen.add(r.id)}old.starts=Math.max(old.starts,p.starts,old.records.length)}
+    const old=merged.profiles.find(x=>x.id===p.id);
+    if(!old)merged.profiles.push(p);
+    else{
+     const seen=new Set([...old.records,...(old.exchanges||[])].map(r=>r.id));
+     for(const r of p.records)if(!seen.has(r.id)){old.records.push(r);seen.add(r.id)}
+     old.exchanges=old.exchanges||[];
+     for(const r of p.exchanges)if(!seen.has(r.id)){old.exchanges.push(r);seen.add(r.id)}
+     old.starts=Math.max(old.starts,p.starts,old.records.length);
+    }
    }
-   if(!active())data.activeId=incoming.activeId||data.profiles[0]?.id||null;
-   storageBlocked=false;warning='';save();render();status(warning||'バックアップを読み込みました。',!!warning);
+   if(merged.profiles.some(p=>collectionState(p).conflict))throw Error('交換記録が競合しています。現在の記録は変更していません。');
+   if(!confirm('バックアップの記録を現在の記録に追加しますか？ 同じ記録は重複追加しません。'))return;
+   if(!merged.profiles.some(p=>p.id===merged.activeId))merged.activeId=incoming.activeId||merged.profiles[0]?.id||null;
+   const previous=data,blocked=storageBlocked,previousWarning=warning;
+   data=merged;storageBlocked=false;warning='';
+   if(!save()){const message=warning;data=previous;storageBlocked=blocked;warning=previousWarning;render();status(message,true);return}
+   albumVolume=null;exchangeOpen=false;exchangeMessage='';render();status('バックアップを読み込みました。');
   }catch(e){status(e.message||'バックアップを読み込めませんでした。',true)}
  }
  function init(){
@@ -718,13 +888,13 @@ function makePcRecords(){
   q1('#pcExport').addEventListener('click',download);q1('#pcImport').addEventListener('change',async e=>{await restore(e.target.files[0]);e.target.value=''});
   q1('#pcMore').addEventListener('click',()=>{historyLimit+=20;render()});
   window.addEventListener('storage',e=>{if(e.key===KEY){storageBlocked=true;warning='別のタブで記録が変更されました。このタブを閉じて開き直してください。';status(warning,true)}});
-  renderChampion();syncInline();view('home');
+  initCollection();renderChampion();syncInline();view('home');
  }
- return {init,render,open,begin,complete,showPersonal};
+ return {init,render,open,begin,complete,showPersonal,celebrate};
 }
 function pickReward(n){return n<.02?"phoenix":n<.12?["unicorn","dragon","wolf"][Math.min(2,Math.floor((n-.02)/(.1/3)))]: "normal"}
 function rareSound(kind){const notes={unicorn:[659,784,988,1318,1568],dragon:[392,523,659,784,1046],wolf:[523,622,784,1046,1318]}[kind];notes.forEach((f,i)=>{tone(f,.28,"sine",.065,i*.12);tone(f*2,.17,"sine",.025,i*.12+.03)})}
-function showGrowthEnd(){const kind=pickReward(Math.random()),rare=['unicorn','dragon','wolf'].includes(kind),superRare=kind==='phoenix',end=q('#growthEnd'),badge=q('#rareBadge');pcRecords.complete(kind==='normal'?'normal-'+growthSeed:kind);end.classList.toggle('super-rare',superRare);end.classList.toggle('rare-reward',rare);end.dataset.reward=kind;badge.hidden=!(rare||superRare);badge.textContent=superRare?'✦ SUPER RARE ✦':'✦ RARE ✦';const rewardNames={unicorn:'虹色のユニコーン',dragon:'水晶のドラゴン',wolf:'星月の銀狼'};q('#growthPlantName').textContent=superRare?'黄金の鳳凰':rare?rewardNames[kind]:plantNames[growthSeed];q('#growthFinalPlant').innerHTML=superRare?phoenixArt():rare?rareCharacterArt(kind):plantArt(10,growthSeed,'final',true);q('#growthEndMessage').textContent=superRare?'10問正解！ スーパーレアキャラです！':rare?'10問正解！ レアキャラが現れました！':'10回正解！ 種からびっくりごほうびが飛び出しました！';const layer=q('#growthConfetti');layer.innerHTML='';const colors=['#ffe36a','#75f3a5','#f891c4','#8cdcff','#bfa0ff'];for(let i=0;i<100;i++){const p=document.createElement('span');p.className='confetti-piece';p.style.left=Math.random()*100+'%';p.style.background=colors[i%colors.length];p.style.setProperty('--fall',(3+Math.random()*2.5)+'s');p.style.setProperty('--delay',Math.random()*.8+'s');p.style.setProperty('--turn',Math.random()*180+'deg');layer.appendChild(p)}const fireworks=q('#growthFireworks');fireworks.innerHTML='';const colors2=['#ffe36a','#8fffc1','#ffa1d4','#9bdcff'];for(let b=0;b<4;b++){for(let i=0;i<20;i++){const spark=document.createElement('span'),a=i*Math.PI*2/20,r=45+Math.random()*85;spark.className='garden-spark';spark.textContent='✦';for(const [k,v] of Object.entries({'--left':([15,82,22,78][b])+'%','--top':([24,22,62,62][b])+'%','--dx':Math.cos(a)*r+'px','--dy':Math.sin(a)*r+'px','--color':colors2[b],'--size':(12+Math.random()*14)+'px','--delay':(b*.18)+'s'}))spark.style.setProperty(k,v);fireworks.appendChild(spark)}}view('growthEnd');if(rare)rareSound(kind);else celebrationSound()}function showHandoff(){const name=names[player].replace(/さん$/,'');q('#handoffName').textContent=name+'さん';q('#handoffTitle .handoff-suffix').textContent='の番です！';const button=q('#handoffStart');button.disabled=true;view('handoff');q('#handoffTitle').focus({preventScroll:true});setTimeout(()=>{if(q('#handoff').classList.contains('active'))button.disabled=false},700)}function beginHandoff(){if(!q('#handoff').classList.contains('active')||q('#handoffStart').disabled)return;q('#handoffStart').disabled=true;runProblem()}function showMatchEnd(){const tied=scores[0]===scores[1],winner=scores[0]>scores[1]?names[0]:names[1];q('#matchWinner').textContent=tied?'引き分け！':winner+'さんの勝利！';q('#matchCongrats').textContent=tied?'すばらしい勝負！':'おめでとう！';const scoreLine=q('#matchScore');scoreLine.replaceChildren();for(let i=0;i<2;i++){if(i){const sep=document.createElement('span');sep.className='score-divider';sep.textContent='｜';scoreLine.appendChild(sep)}const playerScore=document.createElement('span');playerScore.className='score-player';playerScore.appendChild(document.createTextNode(names[i]+' '));const wins=document.createElement('strong');wins.className='win-count '+(i===0?'p1':'p2');wins.textContent=scores[i]+'勝';playerScore.appendChild(wins);scoreLine.appendChild(playerScore)}const totalLabel=document.createElement('span');totalLabel.className='score-total';totalLabel.textContent='（全'+problems.length+'問）';scoreLine.appendChild(totalLabel);const layer=q('#confettiLayer');layer.innerHTML='';const colors=['#ff4f87','#ffe36a','#47d9ff','#a984ff','#5df09c','#ff914d'];for(let i=0;i<76;i++){const piece=document.createElement('span');piece.className='confetti-piece';piece.style.left=(Math.random()*100)+'%';piece.style.background=colors[i%colors.length];piece.style.setProperty('--fall',(3.1+Math.random()*2.4)+'s');piece.style.setProperty('--delay',(Math.random()*.9)+'s');piece.style.setProperty('--turn',(Math.random()*180)+'deg');layer.appendChild(piece)}view('matchEnd');if(!tied)celebrationSound()}function celebrationSound(){tone(784,.16,'sine',.06);tone(988,.18,'sine',.06,.13);tone(1175,.2,'sine',.06,.27);tone(1568,.38,'sine',.065,.42)}function updateMode(){const m=q('#mode').value,isMatch=m==='match',isGrowth=m==='growth';q('#setup').classList.toggle('match',isMatch);q('#setup').classList.toggle('growth',isGrowth);q('#mouths').disabled=isGrowth;q('#setupTitle').textContent=isMatch?'対戦モード設定':isGrowth?'個人の成長モード':'練習モード設定';q('#setupIntro').textContent=isMatch?'2人で同じ問題に挑戦し、正解数を競います。':isGrowth?'記録する場合は生徒を選び、次へ進んでください。':'桁数・表示間隔・口数を選んでスタート'}
+function showGrowthEnd(){const kind=pickReward(Math.random()),rare=['unicorn','dragon','wolf'].includes(kind),superRare=kind==='phoenix',end=q('#growthEnd'),badge=q('#rareBadge');const earned=pcRecords.complete(kind==='normal'?'normal-'+growthSeed:kind);const notice=q('#growthPointNotice');notice.hidden=!earned;notice.textContent=earned?(earned.duplicate?'重複ボーナス +1 P　':'新しいキャラを図鑑に追加！　')+'現在 '+earned.points+' P':'';end.classList.toggle('super-rare',superRare);end.classList.toggle('rare-reward',rare);end.dataset.reward=kind;badge.hidden=!(rare||superRare);badge.textContent=superRare?'✦ SUPER RARE ✦':'✦ RARE ✦';const rewardNames={unicorn:'虹色のユニコーン',dragon:'水晶のドラゴン',wolf:'星月の銀狼'};q('#growthPlantName').textContent=superRare?'黄金の鳳凰':rare?rewardNames[kind]:plantNames[growthSeed];q('#growthFinalPlant').innerHTML=superRare?phoenixArt():rare?rareCharacterArt(kind):plantArt(10,growthSeed,'final',true);q('#growthEndMessage').textContent=superRare?'10問正解！ スーパーレアキャラです！':rare?'10問正解！ レアキャラが現れました！':'10回正解！ 種からびっくりごほうびが飛び出しました！';const layer=q('#growthConfetti');layer.innerHTML='';const colors=['#ffe36a','#75f3a5','#f891c4','#8cdcff','#bfa0ff'];for(let i=0;i<100;i++){const p=document.createElement('span');p.className='confetti-piece';p.style.left=Math.random()*100+'%';p.style.background=colors[i%colors.length];p.style.setProperty('--fall',(3+Math.random()*2.5)+'s');p.style.setProperty('--delay',Math.random()*.8+'s');p.style.setProperty('--turn',Math.random()*180+'deg');layer.appendChild(p)}const fireworks=q('#growthFireworks');fireworks.innerHTML='';const colors2=['#ffe36a','#8fffc1','#ffa1d4','#9bdcff'];for(let b=0;b<4;b++){for(let i=0;i<20;i++){const spark=document.createElement('span'),a=i*Math.PI*2/20,r=45+Math.random()*85;spark.className='garden-spark';spark.textContent='✦';for(const [k,v] of Object.entries({'--left':([15,82,22,78][b])+'%','--top':([24,22,62,62][b])+'%','--dx':Math.cos(a)*r+'px','--dy':Math.sin(a)*r+'px','--color':colors2[b],'--size':(12+Math.random()*14)+'px','--delay':(b*.18)+'s'}))spark.style.setProperty(k,v);fireworks.appendChild(spark)}}view('growthEnd');if(earned?.completed)pcRecords.celebrate(earned);else if(rare)rareSound(kind);else celebrationSound()}function showHandoff(){const name=names[player].replace(/さん$/,'');q('#handoffName').textContent=name+'さん';q('#handoffTitle .handoff-suffix').textContent='の番です！';const button=q('#handoffStart');button.disabled=true;view('handoff');q('#handoffTitle').focus({preventScroll:true});setTimeout(()=>{if(q('#handoff').classList.contains('active'))button.disabled=false},700)}function beginHandoff(){if(!q('#handoff').classList.contains('active')||q('#handoffStart').disabled)return;q('#handoffStart').disabled=true;runProblem()}function showMatchEnd(){const tied=scores[0]===scores[1],winner=scores[0]>scores[1]?names[0]:names[1];q('#matchWinner').textContent=tied?'引き分け！':winner+'さんの勝利！';q('#matchCongrats').textContent=tied?'すばらしい勝負！':'おめでとう！';const scoreLine=q('#matchScore');scoreLine.replaceChildren();for(let i=0;i<2;i++){if(i){const sep=document.createElement('span');sep.className='score-divider';sep.textContent='｜';scoreLine.appendChild(sep)}const playerScore=document.createElement('span');playerScore.className='score-player';playerScore.appendChild(document.createTextNode(names[i]+' '));const wins=document.createElement('strong');wins.className='win-count '+(i===0?'p1':'p2');wins.textContent=scores[i]+'勝';playerScore.appendChild(wins);scoreLine.appendChild(playerScore)}const totalLabel=document.createElement('span');totalLabel.className='score-total';totalLabel.textContent='（全'+problems.length+'問）';scoreLine.appendChild(totalLabel);const layer=q('#confettiLayer');layer.innerHTML='';const colors=['#ff4f87','#ffe36a','#47d9ff','#a984ff','#5df09c','#ff914d'];for(let i=0;i<76;i++){const piece=document.createElement('span');piece.className='confetti-piece';piece.style.left=(Math.random()*100)+'%';piece.style.background=colors[i%colors.length];piece.style.setProperty('--fall',(3.1+Math.random()*2.4)+'s');piece.style.setProperty('--delay',(Math.random()*.9)+'s');piece.style.setProperty('--turn',(Math.random()*180)+'deg');layer.appendChild(piece)}view('matchEnd');if(!tied)celebrationSound()}function celebrationSound(){tone(784,.16,'sine',.06);tone(988,.18,'sine',.06,.13);tone(1175,.2,'sine',.06,.27);tone(1568,.38,'sine',.065,.42)}function updateMode(){const m=q('#mode').value,isMatch=m==='match',isGrowth=m==='growth';q('#setup').classList.toggle('match',isMatch);q('#setup').classList.toggle('growth',isGrowth);q('#mouths').disabled=isGrowth;q('#setupTitle').textContent=isMatch?'対戦モード設定':isGrowth?'個人の成長モード':'練習モード設定';q('#setupIntro').textContent=isMatch?'2人で同じ問題に挑戦し、正解数を競います。':isGrowth?'記録する場合は生徒を選び、次へ進んでください。':'桁数・表示間隔・口数を選んでスタート'}
 q('#homeModes').addEventListener('click',e=>{const b=e.target.closest('[data-home-mode]');if(!b)return;q('#mode').value=b.dataset.homeMode;updateMode();view('setup');window.scrollTo(0,0)});
  q('#setupHome').addEventListener('click',()=>{view('home');window.scrollTo(0,0)});
  q('#mode').addEventListener('change',updateMode);q('#startBtn').addEventListener('click',start);q('#checkBtn').addEventListener('click',check);q('#answerInput').addEventListener('keydown',e=>{if(e.key==='Enter')check()});q('#nextBtn').addEventListener('click',advance);q('#growAgain').addEventListener('click',start);q('#chooseSeedAgain').addEventListener('click',()=>pcRecords.showPersonal());q('#handoffStart').addEventListener('click',beginHandoff);q('#handoffSettings').addEventListener('click',()=>view('setup'));q('#settingsBtn').addEventListener('click',()=>view('setup'));q('#rematchBtn').addEventListener('click',start);q('#matchSettingsBtn').addEventListener('click',()=>view('setup'));q('#soundBtn').addEventListener('click',e=>{sound=!sound;e.currentTarget.textContent=sound?'🔊 音あり':'🔇 音なし';if(sound)tone(1046,.08)});q('#fullBtn').addEventListener('click',async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{}});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.fullscreenElement)document.exitFullscreen()});updateMode();initSeeds();initRareGuide();const pcRecords=makePcRecords();pcRecords.init()})();</script><script src="./pwa.js"></script></body></html>
