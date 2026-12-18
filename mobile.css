@@ -1,0 +1,32 @@
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+.app { min-height: 100vh; min-height: 100dvh; }
+.top { padding-top: max(8px, env(safe-area-inset-top)); padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+.pwa-help { margin: 18px auto 0; max-width: 620px; text-align: left; color: #d8d7ef; font-size: 14px; line-height: 1.6; }
+.pwa-help summary { cursor: pointer; font-weight: 700; color: #f8e68e; }
+.pwa-help p { margin: 6px 0; }
+.pwa-help button { margin-top: 8px; }
+.flash-number { max-width: 100%; }
+@media (max-width: 700px) {
+  .top { height: auto; min-height: 54px; flex-wrap: wrap; gap: 6px; }
+  .brand { flex-wrap: wrap; gap: 6px; }
+  .tools { flex-wrap: wrap; }
+  .setup, .flash-view, .answer-view, .result-view { padding: 14px 10px max(16px, env(safe-area-inset-bottom)); }
+  .panel, .home-panel { max-width: 100%; padding: 16px; }
+  .home-modes { grid-template-columns: 1fr; }
+  .fields { gap: 10px; }
+  .field { min-width: 0; }
+  .field input, .field select, .pc-inline input, .pc-inline select { min-width: 0; width: 100%; }
+  .growth-playing .growth-layout { display: flex; flex-direction: column; min-height: 0; }
+  .growth-playing .growth-layout > .view.active { min-height: 260px; }
+  .growth-playing .growth-panel { border-left: 0; border-top: 2px solid #79d6a655; padding: 8px; }
+  .growth-playing .plant-wrap { height: clamp(130px, 25vh, 210px); }
+  .pc-shell { padding: 10px; }
+}
+@media (max-width: 400px) {
+  .top h1 { font-size: 14px; }
+  .school-name { font-size: 13px; }
+  .tools { gap: 4px; }
+  .tool { font-size: 12px; padding: 6px; }
+  .seed-grid { gap: 4px; }
+}
