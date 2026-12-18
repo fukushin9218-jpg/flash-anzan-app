@@ -266,6 +266,19 @@ body:not([data-view=home]):not([data-view=setup]):not([data-view=profiles]):not(
 .award-sparks span{position:absolute;color:#ffda67;font-size:22px;animation:award-spark 1.6s ease-in-out infinite alternate}
 @keyframes award-spark{from{transform:scale(.55) rotate(-15deg);opacity:.45}to{transform:scale(1.25) rotate(20deg);opacity:1}}
 @media(prefers-reduced-motion:reduce){.award-sparks span{animation:none}}
+.collection-reveal{position:fixed;inset:0;margin:auto;width:min(460px,92vw);max-height:90vh;overflow:auto;border:2px solid #dfc4ff;border-radius:22px;padding:20px;background:radial-gradient(ellipse at 50% 25%,#6948a4,#231944 70%);color:#fff;text-align:center;box-shadow:0 16px 65px #0008}
+.collection-reveal::backdrop{background:#151027df}
+.collection-reveal[data-tier=super]{background:radial-gradient(ellipse at 50% 25%,#9b6619,#3d2443 75%);border-color:#ffe48b}
+.reveal-content{position:relative;z-index:1}
+.reveal-tier{font-weight:900;color:#ffe391;letter-spacing:.12em;margin:4px}
+.reveal-content h2{font-size:clamp(22px,5vw,32px);margin:8px 0}
+.reveal-art{height:clamp(150px,32vh,240px);display:grid;place-items:center;animation:reveal-in .65s ease-out both}
+.reveal-art svg{width:100%;height:100%;filter:drop-shadow(0 0 12px #ffe69d99)}
+.reveal-name{font-size:clamp(20px,4vw,28px);font-weight:900;color:#fff0a9;margin:8px 0 16px}
+.reveal-sparks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.reveal-sparks span{position:absolute;color:#ffdf78;font-size:20px;animation:award-spark 1.4s ease-in-out infinite alternate}
+@keyframes reveal-in{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.reveal-art,.reveal-sparks span{animation:none}}
 
 </style>
 </head><body><div class="app">
@@ -628,30 +641,58 @@ function collectionState(p){
   q1('#pcExchangeTitle').textContent='第'+state.current+'巻の未発見キャラと交換';
   const list=q1('#pcExchangeList');list.replaceChildren();
   const currentFound=state.volumes.get(state.current)||new Map();
-  const remaining=rewardKeys.filter(k=>!currentFound.has(k));
-  if(!remaining.length)list.appendChild(el('p','pc-muted','交換できるキャラはありません。'));
-  for(const k of remaining){
-   const cost=collectionCost(k),row=el('div','exchange-row');
-   const label=el('div','',nameOf(k));
-   label.appendChild(el('small','',k==='phoenix'?'スーパーレア':cost===30?'レア':'通常'));
-   const button=el('button','pc-action',cost+' P で交換');button.type='button';
-   button.disabled=state.points<cost||storageBlocked;
-   button.addEventListener('click',()=>exchange(k));
+  for(const tier of collectionTiers){
+   const remaining=tier.keys.filter(k=>!currentFound.has(k)),row=el('div','exchange-row');
+   row.dataset.tier=tier.id;
+   const label=el('div','',tier.label);
+   label.appendChild(el('small','',remaining.length?'未発見 '+remaining.length+' 種類':'すべて発見済み'));
+   const button=el('button','pc-action',tier.cost+' P で交換');button.type='button';
+   button.disabled=!remaining.length||state.points<tier.cost||storageBlocked||state.conflict;
+   button.addEventListener('click',()=>exchange(tier.id));
    row.append(label,button);list.appendChild(row);
   }
  }
- function exchange(k){
-  const p=active();if(!p||!rewardKeys.includes(k)||storageBlocked)return;
-  const state=collectionState(p),cost=collectionCost(k);
-  if(state.conflict||state.points<cost||state.volumes.get(state.current)?.has(k))return;
-  if(!confirm(nameOf(k)+' を '+cost+' ポイントで交換しますか？'))return;
+ const collectionTiers=[
+  {id:'normal',label:'通常',cost:5,keys:rewardKeys.filter(k=>k.startsWith('normal-'))},
+  {id:'rare',label:'レア',cost:30,keys:['unicorn','dragon','wolf']},
+  {id:'super',label:'スーパーレア',cost:50,keys:['phoenix']}
+ ];
+ let pendingAward=null;
+ function revealExchange(k,tier,award){
+  let dialog=q1('#exchangeReveal');
+  if(!dialog){
+   dialog=el('dialog','collection-reveal');dialog.id='exchangeReveal';
+   dialog.setAttribute('aria-labelledby','exchangeRevealTitle');
+   dialog.innerHTML='<div class="reveal-sparks" aria-hidden="true"></div><div class="reveal-content"><p class="reveal-tier"></p><h2 id="exchangeRevealTitle">新しいキャラを獲得！</h2><div class="reveal-art"></div><p class="reveal-name"></p><button type="button" class="primary reveal-close">図鑑に戻る</button></div>';
+   document.body.appendChild(dialog);
+   dialog.querySelector('.reveal-close').addEventListener('click',()=>dialog.close());
+   dialog.addEventListener('close',()=>{const award=pendingAward;pendingAward=null;if(award)celebrate(award)});
+  }
+  pendingAward=award;dialog.dataset.tier=tier.id;
+  dialog.querySelector('.reveal-tier').textContent=tier.label;
+  dialog.querySelector('.reveal-art').innerHTML=art(k,'reveal');
+  dialog.querySelector('.reveal-name').textContent=nameOf(k);
+  const sparks=dialog.querySelector('.reveal-sparks');sparks.replaceChildren();
+  for(let i=0;i<24;i++){
+   const spark=el('span','','✦');spark.style.left=(i*37%100)+'%';spark.style.top=(i*23%100)+'%';
+   spark.style.animationDelay=(i%7*.12)+'s';sparks.appendChild(spark);
+  }
+  dialog.showModal();if(tier.id==='rare')rareSound(k);else celebrationSound();
+ }
+ function exchange(tierId){
+  const p=active(),tier=collectionTiers.find(t=>t.id===tierId);if(!p||!tier||storageBlocked)return;
+  const state=collectionState(p),found=state.volumes.get(state.current)||new Map();
+  const remaining=tier.keys.filter(k=>!found.has(k)),cost=tier.cost;
+  if(state.conflict||state.points<cost||!remaining.length)return;
+  if(!confirm(tier.label+'キャラと '+cost+' ポイントで交換しますか？'))return;
+  const k=remaining[Math.floor(Math.random()*remaining.length)];
   const entry={id:uid(),date:new Date().toISOString(),reward:k,volume:state.current};
   (p.exchanges||(p.exchanges=[])).push(entry);
   if(!save()){p.exchanges.pop();exchangeMessage=warning||'保存できませんでした。';renderCollection(p);return}
   const after=collectionState(p);
-  exchangeMessage=nameOf(k)+' を図鑑に追加しました。残り '+after.points+' ポイントです。';
-  albumVolume=state.current;exchangeOpen=false;renderCollection(p);
-  if(after.current>state.current)celebrate({name:p.name,volume:state.current,completed:true});
+  exchangeMessage='新しいキャラを図鑑に追加しました。残り '+after.points+' ポイントです。';
+  albumVolume=after.current>state.current?after.current:state.current;exchangeOpen=false;renderCollection(p);
+  revealExchange(k,tier,after.current>state.current?{name:p.name,volume:state.current,completed:true}:null);
  }
  function celebrate(result){
   if(!result?.completed)return;
