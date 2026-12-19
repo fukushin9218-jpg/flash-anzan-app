@@ -1,11 +1,15 @@
 const ROOT = new URL('./', self.location.href).href;
 const PREFIX = 'fukuoka-flash-anzan-' + encodeURIComponent(new URL(ROOT).pathname) + '-';
-const CACHE = PREFIX + 'v5';
+const CACHE = PREFIX + 'v6-zelfard';
 const FILES = ['./', './index.html', './manifest.webmanifest', './pwa.js', './mobile.css',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES.map(file => new URL(file, ROOT).href))));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(FILES.map(file => new URL(file, ROOT).href));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', event => {
