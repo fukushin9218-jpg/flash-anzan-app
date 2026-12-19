@@ -281,6 +281,20 @@ body:not([data-view=home]):not([data-view=setup]):not([data-view=profiles]):not(
 @media(prefers-reduced-motion:reduce){.reveal-art,.reveal-sparks span{animation:none}}
 
 </style>
+<style id="growthPhoneDigits">
+/* Enlarge 3–5 digit growth flashes on portrait phones only. */
+@media (orientation:portrait) and (max-width:700px) {
+  .growth-playing #flash { container-type:inline-size; }
+  .growth-playing #flash .flash-number.fit-digits {
+    font-size:calc(min(210px, 52vw, 40vh) * var(--digit-scale,1));
+  }
+  @supports (width:1cqw) {
+    .growth-playing #flash .flash-number.fit-digits {
+      font-size:calc(min(210px, 52cqw, 40vh) * var(--digit-scale,1));
+    }
+  }
+}
+</style>
 </head><body><div class="app">
 <header class="top"><div class="brand"><strong class="school-name">&#31119;&#23713;&#36914;&#23398;&#22654;</strong><h1>そろばん フラッシュ暗算</h1></div><div class="tools"><button class="tool" id="profilesBtn">生徒の管理</button><button class="tool" id="soundBtn">🔊 音あり</button><button class="tool" id="fullBtn">⛶ 全画面</button></div></header>
 <section class="view home-view active" id="home"><div class="home-panel">
