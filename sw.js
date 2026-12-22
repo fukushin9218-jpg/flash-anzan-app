@@ -1,6 +1,6 @@
 const ROOT = new URL('./', self.location.href).href;
 const PREFIX = 'fukuoka-flash-anzan-' + encodeURIComponent(new URL(ROOT).pathname) + '-';
-const CACHE = PREFIX + 'v12-point-guide';
+const CACHE = PREFIX + 'v15-selected-algrace';
 const FILES = ['./', './index.html', './manifest.webmanifest', './pwa.js', './mobile.css',
   './icons/flash-icon-192.png', './icons/flash-icon-512.png', './icons/flash-maskable-512.png', './icons/flash-apple-touch-180.png'];
 
